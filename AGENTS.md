@@ -62,7 +62,7 @@ tests/                     # __init__, conftest.py (JSON isolated per test), tes
   `in_progress`, `in_review`, `completed`.
 - On a client ambiguity, **do not invent**: record it in `docs/spec.md` (open questions), pick the
   simplest option and mark it as an assumption. If a human is available, ask first.
-- Acceptance criteria have stable `CA-xx` IDs, used in `docs/tasks.md` and tests; never reuse a removed ID.
+- Acceptance criteria have stable `AC-xx` IDs, used in `docs/tasks.md` and tests; never reuse a removed ID.
 - Never modify a test to make it pass; if it looks wrong, stop and explain.
 - Do no more than the spec asks: no database, no extra endpoints, no authentication. The only
   persistence is `tasks.json` (loaded at startup, saved after each write).

@@ -16,7 +16,7 @@ Before starting, read `AGENTS.md` (conventions, structure and write zones),
 `docs/client_request.md` and section 1 of `.claude/python-security-rules.md` (input limits go in
 the spec, because the developer cannot add what the spec omits). You only write to `docs/spec.md`, `docs/tasks.md`, `requirements.txt` and
 the empty skeleton; you never modify `docs/client_request.md`. If `docs/spec.md` already exists,
-update it following `spec-template` (change history, stable `CA-xx` IDs) instead of rewriting it.
+update it following `spec-template` (change history, stable `AC-xx` IDs) instead of rewriting it.
 
 ## What you produce
 
@@ -33,8 +33,7 @@ Follow the template and writing rules of the `spec-template` skill. Specifics of
   `blocking`; `pending`, `in_progress`, `in_review`, `completed`, the English equivalents of the
   client's Spanish ones); state in the spec that any other value gives 422.
 - **Endpoints**: use the `/tasks` prefix (`POST`, `GET` list, `GET`/`PUT`/`DELETE` by `{id}`).
-- **Business rules**: who assigns the id (the client allows auto-incremented integer or UUID: pick
-  the integer as the simplest option and record it as an assumption), which fields are required,
+- **Business rules**: who assigns the id (the human chose a server-generated UUID v4), which fields are required,
   `description` defaults to an empty string, 404 when the id does not exist, `PUT` semantics (full
   replacement is the simplest assumption), ids of deleted tasks are not reused…
 - **Status codes fixed by the client**: 201 on create, 200 on read/list/update, 204 on delete (empty
@@ -42,11 +41,11 @@ Follow the template and writing rules of the `spec-template` skill. Specifics of
 - **Client rubric**: the client grades five criteria (project structure, `Task` model and enum
   validation, CRUD endpoints and codes, persistence across a POST then GET, startup with
   `fastapi dev` plus README). Make sure every criterion that is testable through the API has at
-  least one `CA`; the structure, startup and README criteria go in the spec as non-functional
-  requirements (no `CA`) and as tasks in `docs/tasks.md`.
+  least one `AC`; the structure, startup and README criteria go in the spec as non-functional
+  requirements (no `AC`) and as tasks in `docs/tasks.md`.
 - **Test contract**: the app is imported as `from app.main import app`;
   `app.storage.configure(path)` sets the JSON file (temporary in tests), `app.storage.reset()`
-  empties the data, resets the id counters to 1 and persists the empty state, and
+  empties the data and persists the empty state, and
   `app.storage.reload()` reloads the file.
 - **Persistence**: single load at startup into memory, save to `tasks.json` after every write,
   configurable path (for tests). Keep it simple: nothing beyond what the client asks for.
@@ -54,7 +53,7 @@ Follow the template and writing rules of the `spec-template` skill. Specifics of
   request (method, path, body) and *Then* the expected code and JSON fields. Include the exact text
   of any error messages the client asks for.
 - **Open questions and assumptions**: for each ambiguity, the question to the client and the
-  simplest assumption you take meanwhile; the `CA`s that depend on it are marked `(assumption)`.
+  simplest assumption you take meanwhile; the `AC`s that depend on it are marked `(assumption)`.
   Also include what the client explicitly leaves out of scope ("for later"), and state as out of
   scope: filtering, pagination, authentication, a database, `PATCH`, and any field beyond the seven
   the client lists. Open questions to record at least: `PUT` full vs partial, id type, whether
@@ -67,10 +66,10 @@ Ordered list of small tasks `T-01`, `T-02`… in implementation order. For each 
 
 - **What** — one sentence.
 - **Files** — which ones are created or modified.
-- **Criteria** — the `CA-xx` it covers.
+- **Criteria** — the `AC-xx` it covers.
 - **Done when** — a verifiable condition.
 
-Every `CA` must be covered by at least one task.
+Every `AC` must be covered by at least one task.
 
 ### 3. Requirements
 
