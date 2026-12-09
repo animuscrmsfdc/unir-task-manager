@@ -82,7 +82,7 @@ Apply the first source that exists, from highest to lowest priority:
 If the project rules and the linter contradict each other, report it as a WARNING and follow the project rules.
 
 ## 3. Specification audit (spec <-> code)
-Extract each verifiable requirement from the spec and assign it an ID (use the spec's own if it has one: `CA-01`, `RF-02`...). For each one check:
+Extract each verifiable requirement from the spec and assign it an ID (use the spec's own if it has one: `AC-01`, `RF-02`...). For each one check:
 
 - **Implementation**: there is code that meets it (endpoint, HTTP method, path, parameters, input/output model, status codes, error messages, validation rules, business rules).
 - **Test**: there is at least one pytest test that verifies it (ideally 1 criterion = 1 test) and that test **passes**.
@@ -169,8 +169,8 @@ Do not invent results: if you could not run something, say so. Every finding mus
 ## 2. Specification compliance
 | ID | Requirement (summary) | Implementation | Test | Verdict | Detail |
 |----|-----------------------|----------------|------|---------|--------|
-| CA-01 | POST /tasks returns 201 | app/routers/tasks.py:22 | tests/test_tasks.py:10 | OK | |
-| CA-02 | ... | — | — | KO | Not implemented |
+| AC-01 | POST /tasks returns 201 | app/routers/tasks.py:22 | tests/test_tasks.py:10 | OK | |
+| AC-02 | ... | — | — | KO | Not implemented |
 
 ### Out of spec
 - WARNING · `app/routers/tasks.py:58` — endpoint `DELETE /tasks` does not appear in the spec.

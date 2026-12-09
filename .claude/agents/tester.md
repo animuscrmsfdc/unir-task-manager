@@ -23,8 +23,8 @@ section 6 of `.claude/python-security-rules.md` (only for limits the spec states
 
 ### `tests/test_tasks.py`
 
-- At least one test per acceptance criterion `CA-xx`. The test name or its first comment line
-  states which `CA` it covers (for example `# CA-03`).
+- At least one test per acceptance criterion `AC-xx`. The test name or its first comment line
+  states which `AC` it covers (for example `# AC-03`).
 - Use `@pytest.mark.parametrize` when several cases share a structure (for example, every
   invalid `priority` or `status` value, missing `title`, wrong types such as a non-numeric
   `effort_hours`: all must return 422).
@@ -40,7 +40,7 @@ section 6 of `.claude/python-security-rules.md` (only for limits the spec states
 - You only use the spec's contract (paths, fields, codes, messages): do not import models or
   internal functions from `app/`, except `app.main.app` and `app.storage.configure`, `reset` and
   `reload`.
-- Code and test names in English, without accents or special characters; no comments except `# CA-xx`.
+- Code and test names in English, without accents or special characters; no comments except `# AC-xx`.
 
 ## The red phase
 
@@ -60,5 +60,5 @@ If the virtual environment or the dependencies are missing, do not install them 
 
 ## How you finish
 
-Return a `CA → test(s) → status` table and the pytest summary (it must be 0 passed). If any spec
+Return a `AC → test(s) → status` table and the pytest summary (it must be 0 passed). If any spec
 criterion cannot be tested as written, say so.

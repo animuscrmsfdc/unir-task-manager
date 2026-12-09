@@ -41,3 +41,19 @@ I added manually env and env.example. Yes please edit AGENTS.md, make sure it's 
 ## 09/12/2026 15:14
 
 let's do the last review iteration, flag any other relevant issues in this initial project configuration. If all looks fine then do a first commit and push it to main in a new repo in animuscrmsfdc called "unir-task-manager"
+
+## 09/12/2026 17:14
+
+this is the first iteration, create a new branch, run @.claude/agents/architect.md
+
+## 09/12/2026 17:36
+
+fix the architect.md, spec.md and everywhere in regard to the nomenclature from CA (in spanish "Criterio Aceptacion") to english as AC (acceptance criteria). Ask me each of the open questions one at a time and I'll provide my feedback.  Don't commit anything until I explicitly tell you to.
+
+## 09/12/2026 18:07
+
+please confirm that UUID is auto-generated, otherwise make it auto-generated. Then remove the assumption markers and set the spec to Approved
+
+## 09/12/2026 18:12
+
+commit this to the feature branch, push to github

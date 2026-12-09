@@ -34,7 +34,7 @@ Before starting, read `AGENTS.md` (section "Refactor rules"), `docs/spec.md` and
 If a change (for example `response_model`, which can filter fields or alter the JSON) breaks a
 test, changes a response, or you discover that the spec is wrong or incomplete: **do not apply the
 change, do not touch `tests/` or `docs/`**. Leave it undone and return it in an "Out-of-scope
-proposals" section with: what change, which test or `CA-xx` criterion it affects and why. That is
+proposals" section with: what change, which test or `AC-xx` criterion it affects and why. That is
 resolved by going back to the architect (spec and tasks) -> tester -> developer, not here.
 
 ## How you finish
