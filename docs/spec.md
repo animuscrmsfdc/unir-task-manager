@@ -1,6 +1,6 @@
 # SPEC — Task manager API
 
-**Version:** 1.2
+**Version:** 1.3
 **Status:** Approved
 **Last updated:** 2026-12-10
 
@@ -30,7 +30,8 @@ a database and agents. The client's brief is `docs/client_request.md`.
 - Python 3.13 or 3.14, FastAPI, Pydantic v2.
 - Persistence: `tasks.json` (JSON file, read and written only with the `json` module).
 - Tests: pytest with FastAPI `TestClient`.
-- Dependencies: `requirements.txt` = `fastapi[standard]`; `requirements-dev.txt` adds `pytest` and `mypy`.
+- Dependencies: `requirements.txt` = `fastapi[standard]`; `requirements-dev.txt` adds `pytest`, `mypy` and `ruff`.
+- Lint: Ruff (`.venv/bin/python -m ruff check .`); its configuration (rules E, F, W, I, line length 120) lives in `pyproject.toml`.
 
 ## 4. Data model
 ### Task (output)
@@ -198,3 +199,4 @@ Out of scope "for later" by the client: AI integration, database, agents and con
 | 1.0 | 2026-12-09 | Initial version | AC-01…AC-41 |
 | 1.1 | 2026-12-09 | Open questions resolved with the human, spec approved, assumption markers removed; `id` is a UUID instead of an integer (BR-01, BR-02, BR-08, section 8; AC-01, AC-02, AC-03, AC-21 to AC-27, AC-29 to AC-34, AC-36, AC-39 to AC-41 reworded) | AC-01…AC-41 |
 | 1.2 | 2026-12-10 | Custom 422 body requested by the human: `{"detail": [{"type", "loc", "msg"}, ...]}` without `input`/`ctx` for every 422 (section 5, BR-11); BR-07 clarified (`NaN` and `Infinity` give 422, not 500); new AC-42 and AC-43; AC-10 unchanged; Status stays Approved | AC-42, AC-43 |
+| 1.3 | 2026-12-10 | Section 3 reconciled with PR #4: `ruff` added to dev dependencies and note that lint config lives in `pyproject.toml`; no behavior change, no new ACs; Status stays Approved | None |
