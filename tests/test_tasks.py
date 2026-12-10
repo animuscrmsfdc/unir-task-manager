@@ -320,3 +320,30 @@ def test_reset_empties_data(client):
     response = client.get("/tasks")
     assert response.status_code == 200
     assert response.json() == []
+
+
+@pytest.mark.parametrize("raw", ['{"title": "x", "effort_hours": NaN}', '{"title": "x", "effort_hours": Infinity}'])
+def test_non_finite_effort_422_custom_format(client, raw):
+    # AC-42
+    response = client.post("/tasks", content=raw, headers={"Content-Type": "application/json"})
+    assert response.status_code == 422
+    detail = response.json()["detail"]
+    assert isinstance(detail, list)
+    assert len(detail) > 0
+    for item in detail:
+        assert "input" not in item
+        assert "ctx" not in item
+        assert set(item.keys()) == {"type", "loc", "msg"}
+    assert client.get("/tasks").json() == []
+
+
+def test_empty_title_422_custom_format(client):
+    # AC-43
+    response = client.post("/tasks", json={"title": ""})
+    assert response.status_code == 422
+    detail = response.json()["detail"]
+    assert isinstance(detail, list)
+    assert len(detail) > 0
+    for item in detail:
+        assert set(item.keys()) == {"type", "loc", "msg"}
+        assert isinstance(item["loc"], list)

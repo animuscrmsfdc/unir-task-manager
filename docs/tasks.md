@@ -27,9 +27,9 @@ Implementation order. Spec: `docs/spec.md`.
 - **Done when:** the endpoints return the codes and bodies of those criteria.
 
 ## T-05 — Wire the app
-- **What:** Register the tasks router in the FastAPI app.
+- **What:** Register the tasks router in the FastAPI app and install the custom 422 handler (`detail` items with only `type`, `loc`, `msg`; no `input`/`ctx`; non-finite `effort_hours` gives 422, not 500).
 - **Files:** `app/main.py`
-- **Criteria:** AC-01 to AC-41 (all go through the app)
+- **Criteria:** AC-01 to AC-43 (all go through the app); AC-42 and AC-43 are specific to the 422 handler
 - **Done when:** `.venv/bin/python -m pytest -v` passes and `.venv/bin/python -m fastapi dev app/main.py` starts without errors (NFR-02).
 
 ## T-06 — Requirements
@@ -51,4 +51,4 @@ Implementation order. Spec: `docs/spec.md`.
 - **Done when:** the zip contains the project, `requirements.txt` and `README.md` and none of the excluded items.
 
 ## Coverage check
-AC-01 T-03 · AC-02 T-01/T-03 · AC-03 T-03 · AC-04..AC-19 T-01 · AC-20..AC-24 T-03 · AC-25..AC-33 T-04 · AC-34..AC-41 T-02. All 41 criteria are covered.
+AC-01 T-03 · AC-02 T-01/T-03 · AC-03 T-03 · AC-04..AC-19 T-01 · AC-20..AC-24 T-03 · AC-25..AC-33 T-04 · AC-34..AC-41 T-02 · AC-42, AC-43 T-05. All 43 criteria are covered.
