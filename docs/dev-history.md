@@ -2,7 +2,7 @@
 
 **Start date:** 2026-12-09
 **Last updated:** 2026-12-10
-**Status:** Development phase complete on `main` (57/57 tests passing, `mypy app` clean, `ruff check` clean). `/refactor` and the README prompts are pending.
+**Status:** Refactor done on branch `feature/refactor` (57/57 tests passing, `mypy app` clean, `ruff check` clean). The refactor-phase QA run and the README prompts are pending.
 
 ---
 
@@ -21,7 +21,8 @@ Every change reached `main` through a feature branch and a pull request. The cyc
 3. **Tester cycle:** pytest suite in red phase. PR #2.
 4. **Developer cycle (spec v1.2):** implementation, custom 422 body and AC-42/AC-43. PR #3.
 5. **Ruff setup:** linter configuration. PR #4.
-6. **QA cycle:** qa-tester report and the follow-up changes. Branch `feature/qa-fixes-dev-history`.
+6. **QA cycle:** qa-tester report and the follow-up changes. PR #5.
+7. **Refactor cycle:** typing, `Annotated`, `response_model` and docstrings with no behavior change. Branch `feature/refactor`.
 
 **Result so far:** 43 acceptance criteria (AC-01 to AC-43), 57 tests and 8 tasks (T-01 to T-08).
 
@@ -141,7 +142,7 @@ PR #4, branch `feature/ruff-setup`, commit `5055461`.
 
 ## Cycle 6: QA and follow-up
 
-Branch `feature/qa-fixes-dev-history`.
+PR #5, branch `feature/qa-fixes-dev-history`, commit `698051c`.
 
 ### qa-tester report on `main`
 
@@ -165,10 +166,31 @@ Verdict: OK with warnings (17 OK, 0 KO, 5 WARNING). Tools: pytest 57 passed, myp
 
 ---
 
+## Cycle 7: refactor
+
+Branch `feature/refactor`.
+
+- **Trigger:** the development phase was complete and the QA report had no KO, so `/refactor` could start. It ran with tests green, as the refactor rules require.
+- **Agent:** refactorer, limited to `app/`.
+
+| File | Changes |
+| --- | --- |
+| `app/main.py` | Module docstring; the 422 handler is typed (`Request`, `RequestValidationError`, `-> JSONResponse`) and documented |
+| `app/models.py` | Module docstring and docstrings on both enums, `TaskInput` and `Task` |
+| `app/storage.py` | Module docstring, typed `path` and `tasks`, `-> None` on every function, docstrings. Replaces the `json.loads("[]")` initialiser (QA warning) |
+| `app/routers/tasks.py` | Module docstring, return annotations, `response_model` (`Task`, `list[Task]`), `Annotated[UUID, Path()]` for the id, docstrings |
+
+- **Result:** 57 passed before and after, `mypy app` clean on 6 files, `ruff check` and `ruff format --check` pass. Routes, status codes, messages and logic are unchanged.
+- **Out-of-scope proposals:** none. `response_model=Task` changed no response.
+- **No `Query()`:** the code has no query parameters, so none were added.
+- **Process note:** the refactorer ran the suite only at the start and the end, not after each file.
+- **New rule:** `AGENTS.md` now requires every cycle to be added to this file.
+
+---
+
 ## Pending
 
 - Fill in the README sample prompts before delivery.
-- `/refactor`: full typing, `Annotated`, `response_model` and docstrings, with tests unchanged and `mypy app` clean.
 - A last qa-tester run in the refactor phase.
 - Build the delivery zip without `.venv`, `.git`, `__pycache__` or `tasks.json`.
 
