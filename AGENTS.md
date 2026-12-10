@@ -77,6 +77,9 @@ tests/                     # __init__, conftest.py (JSON isolated per test), tes
   Each entry is a heading `## DD/MM/YYYY HH:mm` (local time, from `date '+%d/%m/%Y %H:%M'`, never
   guessed) followed by the prompt verbatim. Do it first when handling each prompt. Only the main
   session writes the log; subagents do not.
+- **Development history**: at the end of every cycle (agent step, spec change, fix or maintenance),
+  the main session adds it to `docs/dev-history.md`: what triggered it, who did what, decisions,
+  results (tests, mypy, ruff) and the PR/commit. Update the pending list and the final results too.
 - Each agent ends with a short report: what it created or changed, and test results if it ran them.
 
 ## Development rules (developer)

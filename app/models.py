@@ -1,3 +1,5 @@
+"""Pydantic models and enums for tasks."""
+
 from enum import Enum
 from uuid import UUID
 
@@ -5,6 +7,8 @@ from pydantic import BaseModel, ConfigDict, Field
 
 
 class Priority(str, Enum):
+    """Task priority levels."""
+
     low = "low"
     medium = "medium"
     high = "high"
@@ -12,6 +16,8 @@ class Priority(str, Enum):
 
 
 class Status(str, Enum):
+    """Task workflow states."""
+
     pending = "pending"
     in_progress = "in_progress"
     in_review = "in_review"
@@ -19,6 +25,8 @@ class Status(str, Enum):
 
 
 class TaskInput(BaseModel):
+    """Client-provided task fields (request body)."""
+
     model_config = ConfigDict(extra="forbid")
 
     title: str = Field(min_length=1, max_length=100)
@@ -30,4 +38,6 @@ class TaskInput(BaseModel):
 
 
 class Task(TaskInput):
+    """A stored task: input fields plus its generated id."""
+
     id: UUID
