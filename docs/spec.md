@@ -1,8 +1,8 @@
 # SPEC — Task manager API
 
-**Version:** 1.0
+**Version:** 1.2
 **Status:** Approved
-**Last updated:** 2026-12-09
+**Last updated:** 2026-12-10
 
 ## 1. Goal
 REST API to create, read, update and delete work tasks, persisted in a JSON file (`tasks.json`).
@@ -60,7 +60,10 @@ The input model is separate from the output model because the server, not the cl
 Any other value (including different case, e.g. `"High"`) MUST give 422.
 
 ## 5. API contract
-Every request body is JSON. Validation errors use the standard FastAPI 422 format.
+Every request body is JSON. Every 422 response (body and path parameter errors) uses the
+**custom 422 format**: `{"detail": [{"type": str, "loc": [..], "msg": str}, ...]}`, a list of
+errors where each item has exactly the keys `type`, `loc` and `msg`. `input` and `ctx` MUST be
+omitted (they could echo client data or non-serializable values, see BR-10).
 
 ### 5.1 `POST /tasks` — Create task
 - **Input:** `TaskInput`
@@ -68,7 +71,7 @@ Every request body is JSON. Validation errors use the standard FastAPI 422 forma
 - **Errors:**
   | Code | When | Body |
   |------|------|------|
-  | 422 | Invalid body (section 4 constraints, unknown field, `id` sent, wrong type, invalid enum) | Standard FastAPI format |
+  | 422 | Invalid body (section 4 constraints, unknown field, `id` sent, wrong type, invalid enum, non-finite `effort_hours`) | Custom 422 format |
 
 ### 5.2 `GET /tasks` — List tasks
 - **Success response:** `200 OK` → JSON array of `Task`, in creation order; `[]` if there are none.
@@ -79,7 +82,7 @@ Every request body is JSON. Validation errors use the standard FastAPI 422 forma
   | Code | When | Body |
   |------|------|------|
   | 404 | No task with that `id` | `{"detail": "Task not found"}` |
-  | 422 | `id` is not a valid UUID | Standard FastAPI format |
+  | 422 | `id` is not a valid UUID | Custom 422 format |
 
 ### 5.4 `PUT /tasks/{id}` — Replace task
 - **Input:** `TaskInput`
@@ -88,7 +91,7 @@ Every request body is JSON. Validation errors use the standard FastAPI 422 forma
   | Code | When | Body |
   |------|------|------|
   | 404 | No task with that `id` | `{"detail": "Task not found"}` |
-  | 422 | Invalid body or `id` is not a valid UUID | Standard FastAPI format |
+  | 422 | Invalid body or `id` is not a valid UUID | Custom 422 format |
 
 ### 5.5 `DELETE /tasks/{id}` — Delete task
 - **Success response:** `204 No Content`, empty body.
@@ -96,7 +99,7 @@ Every request body is JSON. Validation errors use the standard FastAPI 422 forma
   | Code | When | Body |
   |------|------|------|
   | 404 | No task with that `id` | `{"detail": "Task not found"}` |
-  | 422 | `id` is not a valid UUID | Standard FastAPI format |
+  | 422 | `id` is not a valid UUID | Custom 422 format |
 
 ## 6. Business rules
 - **BR-01:** The server auto-generates `id` for every new task as a random UUID (version 4, e.g. `uuid.uuid4()`), serialized as a string. The client never supplies it (BR-06).
@@ -105,10 +108,11 @@ Every request body is JSON. Validation errors use the standard FastAPI 422 forma
 - **BR-04:** `PUT` replaces the whole task: fields omitted from the body take their defaults.
 - **BR-05:** `PUT`/`DELETE`/`GET` on a non-existent `id` give 404 with `{"detail": "Task not found"}`.
 - **BR-06:** Input models MUST reject unknown fields and any `id` sent by the client (422).
-- **BR-07:** `effort_hours` MUST be finite: `NaN` and `inf` give 422.
+- **BR-07:** `effort_hours` MUST be finite: `NaN` and `Infinity` give 422 (never 500).
 - **BR-08:** Persistence: `tasks.json` is loaded once at startup into memory; it is saved after every successful `POST`, `PUT` and `DELETE`. If the file does not exist at startup, the state is empty.
 - **BR-09:** The storage path is fixed by the application or set by the tests; it is never taken from a request.
 - **BR-10:** Error responses MUST NOT expose stack traces, internal paths or exception text.
+- **BR-11:** Every 422 uses the custom 422 format of section 5: `detail` is a list of items with exactly `type`, `loc` and `msg`; `input` and `ctx` are never returned.
 
 ### 6.1 Non-functional requirements (no AC)
 - **NFR-01 Structure:** multi-file FastAPI project: `app/main.py` (app, registers router), `app/models.py` (Pydantic models and enums), `app/routers/tasks.py` (endpoints), `app/storage.py` (JSON persistence), plus `requirements.txt` and `README.md`.
@@ -160,6 +164,8 @@ Every request body is JSON. Validation errors use the standard FastAPI 422 forma
 | AC-39 | Persistence · BR-02 | tasks A and B existed and B was deleted | I call `app.storage.reload()` and then create a task | 201 and an `id` different from A.id and B.id |
 | AC-40 | Persistence · BR-08 | `app.storage.configure(path)` points to a file that does not exist | I call `app.storage.reload()` and then `GET /tasks` | 200 and `[]` |
 | AC-41 | Test contract | tasks exist | I call `app.storage.reset()` and then `GET /tasks` | 200 and `[]` |
+| AC-42 | POST /tasks · BR-07 · BR-11 | — | I send the raw body `{"title": "x", "effort_hours": NaN}`, and again with `Infinity` instead of `NaN` | 422 (not 500) each time; `detail` is a non-empty list in the custom 422 format and no item contains `input` or `ctx` |
+| AC-43 | 422 format · BR-11 | — | I send `{"title": ""}` to `POST /tasks` | 422; `detail` is a non-empty list and each item has exactly the keys `type`, `loc` and `msg` (`loc` is a list) |
 
 ## 8. Test contract
 - The app is imported as `from app.main import app` and used with `TestClient`.
@@ -179,6 +185,7 @@ Every request body is JSON. Validation errors use the standard FastAPI 422 forma
 | English enum values | The PDF gives Spanish values; are the English equivalents acceptable? | `low/medium/high/blocking` and `pending/in_progress/in_review/completed` |
 | Input limits | Maximum lengths and range for text and hours? | `title` 1-100, `description` <= 1000, `assigned_to` <= 100, `effort_hours` 0-10000 and finite |
 | Error body | Exact text of the 404 message? | `{"detail": "Task not found"}` |
+| 422 body | Which format for validation errors? | Custom, decided by the human: `{"detail": [{"type", "loc", "msg"}, ...]}` without `input`/`ctx` (BR-11, AC-42, AC-43) |
 | Unknown or `id` fields in body | Should extra fields be ignored or rejected? | Rejected with 422 (BR-06) |
 | Storage choice | Memory or JSON file? | JSON file `tasks.json` (client allows both) |
 
@@ -190,3 +197,4 @@ Out of scope "for later" by the client: AI integration, database, agents and con
 |---------|------|--------|--------------|
 | 1.0 | 2026-12-09 | Initial version | AC-01…AC-41 |
 | 1.1 | 2026-12-09 | Open questions resolved with the human, spec approved, assumption markers removed; `id` is a UUID instead of an integer (BR-01, BR-02, BR-08, section 8; AC-01, AC-02, AC-03, AC-21 to AC-27, AC-29 to AC-34, AC-36, AC-39 to AC-41 reworded) | AC-01…AC-41 |
+| 1.2 | 2026-12-10 | Custom 422 body requested by the human: `{"detail": [{"type", "loc", "msg"}, ...]}` without `input`/`ctx` for every 422 (section 5, BR-11); BR-07 clarified (`NaN` and `Infinity` give 422, not 500); new AC-42 and AC-43; AC-10 unchanged; Status stays Approved | AC-42, AC-43 |
