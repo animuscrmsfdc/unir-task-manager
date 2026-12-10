@@ -33,7 +33,7 @@ architect -> [human OK] -> tester -> [human OK] -> developer -> [human OK] -> qa
 - Every agent shell command runs in a fresh shell: always call the venv interpreter by path
   (`.venv/bin/python`; Windows `.venv\Scripts\python`). Examples below use the Linux/macOS path.
 - Dependencies, unpinned: `requirements.txt` = `fastapi[standard]`; `requirements-dev.txt` =
-  `-r requirements.txt`, `pytest`, `mypy`. Add only what the spec needs, in the same change.
+  `-r requirements.txt`, `pytest`, `mypy`, `ruff`. Add only what the spec needs, in the same change.
 
 | Action          | Command                                                        |
 | --------------- | -------------------------------------------------------------- |
@@ -41,6 +41,7 @@ architect -> [human OK] -> tester -> [human OK] -> developer -> [human OK] -> qa
 | Start the API   | `.venv/bin/python -m fastapi dev app/main.py` (/docs)          |
 | Tests           | `.venv/bin/python -m pytest -v` (never bare `pytest`)          |
 | Type check      | `.venv/bin/python -m mypy app`                                 |
+| Lint            | `.venv/bin/python -m ruff check .` (config in `pyproject.toml`) |
 
 ## Project structure
 
