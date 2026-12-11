@@ -2,7 +2,7 @@
 
 **Start date:** 2026-12-09
 **Last updated:** 2026-12-10
-**Status:** Refactor done on branch `feature/refactor` (57/57 tests passing, `mypy app` clean, `ruff check` clean). The refactor-phase QA run and the README prompts are pending.
+**Status:** Development, refactor and final review are done (57/57 tests passing, `mypy app` clean, `ruff check` clean). Only the delivery zip is pending.
 
 ---
 
@@ -22,7 +22,8 @@ Every change reached `main` through a feature branch and a pull request. The cyc
 4. **Developer cycle (spec v1.2):** implementation, custom 422 body and AC-42/AC-43. PR #3.
 5. **Ruff setup:** linter configuration. PR #4.
 6. **QA cycle:** qa-tester report and the follow-up changes. PR #5.
-7. **Refactor cycle:** typing, `Annotated`, `response_model` and docstrings with no behavior change. Branch `feature/refactor`.
+7. **Refactor cycle:** typing, `Annotated`, `response_model` and docstrings with no behavior change. PR #6.
+8. **Final review and README:** client criteria checked against the running app, README prompts added. Branch `feature/readme-and-history`.
 
 **Result so far:** 43 acceptance criteria (AC-01 to AC-43), 57 tests and 8 tasks (T-01 to T-08).
 
@@ -154,7 +155,7 @@ Verdict: OK with warnings (17 OK, 0 KO, 5 WARNING). Tools: pytest 57 passed, myp
 | `adr/` directory not in the project structure | **Ignored:** the directory does not exist in the repo; the report was wrong |
 | README sample prompts say "to be added at the end of the project" | **Deferred:** filled in before delivery |
 | A corrupt `tasks.json` fails the app at import; `save()` is not atomic | **Ignored:** out of the client's scope. It would need a spec change first |
-| `tasks = json.loads("[]")` in `storage.py` is an odd initialiser | **Deferred:** `/refactor` replaces it with a proper annotation |
+| `tasks = json.loads("[]")` in `storage.py` is an odd initialiser | **Kept after `/refactor`:** it is now annotated but still unusual; `[]` would be clearer (optional, no behavior change) |
 | BR-02 depends only on UUID randomness | **Ignored:** acceptable for the spec as written |
 
 ### This branch
@@ -168,7 +169,7 @@ Verdict: OK with warnings (17 OK, 0 KO, 5 WARNING). Tools: pytest 57 passed, myp
 
 ## Cycle 7: refactor
 
-Branch `feature/refactor`.
+PR #6, branch `feature/refactor`, commit `b1fcd89`.
 
 - **Trigger:** the development phase was complete and the QA report had no KO, so `/refactor` could start. It ran with tests green, as the refactor rules require.
 - **Agent:** refactorer, limited to `app/`.
@@ -177,21 +178,43 @@ Branch `feature/refactor`.
 | --- | --- |
 | `app/main.py` | Module docstring; the 422 handler is typed (`Request`, `RequestValidationError`, `-> JSONResponse`) and documented |
 | `app/models.py` | Module docstring and docstrings on both enums, `TaskInput` and `Task` |
-| `app/storage.py` | Module docstring, typed `path` and `tasks`, `-> None` on every function, docstrings. Replaces the `json.loads("[]")` initialiser (QA warning) |
+| `app/storage.py` | Module docstring, typed `path` and `tasks`, `-> None` on every function, docstrings. The `json.loads("[]")` initialiser stays, now annotated |
 | `app/routers/tasks.py` | Module docstring, return annotations, `response_model` (`Task`, `list[Task]`), `Annotated[UUID, Path()]` for the id, docstrings |
 
 - **Result:** 57 passed before and after, `mypy app` clean on 6 files, `ruff check` and `ruff format --check` pass. Routes, status codes, messages and logic are unchanged.
 - **Out-of-scope proposals:** none. `response_model=Task` changed no response.
 - **No `Query()`:** the code has no query parameters, so none were added.
+- **qa-tester (refactor phase):** OK with warnings, 6 OK, 0 KO, 2 WARNING. pytest 57 passed, mypy clean, ruff check and format clean. The `app/` diff only adds typing, docstrings, `Annotated` and `response_model`; routes, codes, messages and storage logic are unchanged. Warnings: the long module docstrings (cosmetic) and `json.loads("[]")` (optional).
 - **Process note:** the refactorer ran the suite only at the start and the end, not after each file.
 - **New rule:** `AGENTS.md` now requires every cycle to be added to this file.
 
 ---
 
+## Cycle 8: final review and README
+
+Branch `feature/readme-and-history`.
+
+- **Trigger:** last step before delivery: check the client's five evaluation criteria against the code and complete the README.
+- **Check against the running app:** `fastapi dev app/main.py` started without errors. A manual run covered POST 201, GET list and GET one 200, PUT 200, DELETE 204, 404 on GET, PUT and DELETE of a deleted id, 422 on an invalid enum and on a wrong type, and a GET after a POST in the same session. The temporary `tasks.json` was deleted afterwards.
+
+| Client criterion | Evidence |
+| --- | --- |
+| 1. Structure | `app/main.py`, `models.py`, `storage.py`, `routers/tasks.py`, `requirements.txt` and a README with run instructions |
+| 2. `Task` model | Seven fields; invalid types and enum values give 422 (AC-04 to AC-19) |
+| 3. CRUD endpoints | 201, 200, 204 and 404 verified by 57 tests and by the manual run |
+| 4. Persistence | GET after POST in the same session, plus reload tests (AC-35 to AC-40) |
+| 5. Startup and AI docs | `fastapi dev` starts cleanly; README names Claude Code and has three sample prompts |
+
+- **README:** sample prompts added: the project bootstrap (two prompts merged), the spec-approval prompt, and the 422 challenge followed by the spec update (two prompts merged). Added the `ruff check` command and links to this file and to `docs/prompt_log.md`.
+- **curl script:** `curl/tasks.sh` came from the previous project (employees and contracts). It was rewritten for `/tasks` (English, UUID ids kept in `$ID`). Each line states its expected status code. Every command was run against a scratch server and matched its expected code.
+- **README prompts:** reselected on review: three groups of verbatim prompts instead of three single ones: a full spec-tests-code cycle (the 422 handler), verification against the client criteria, and QA triage with branch and history rules.
+- **README run section:** now has install, start (with `python -m fastapi dev` as a fallback when a global FastAPI shadows the venv's), a Swagger walkthrough, a curl walkthrough and the test, mypy and ruff commands. The fallback came from a PATH clash found while testing by hand.
+- **Result:** 57 passed after the README change.
+
+---
+
 ## Pending
 
-- Fill in the README sample prompts before delivery.
-- A last qa-tester run in the refactor phase.
 - Build the delivery zip without `.venv`, `.git`, `__pycache__` or `tasks.json`.
 
 ---
