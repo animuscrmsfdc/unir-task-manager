@@ -193,3 +193,7 @@ I run python -m fastapi dev app/main.py and it worked, now I can see the swagger
 ## 10/12/2026 15:15
 
 now let's focus on improving the selection of prompts for README: I don't like prompt 1 and 2 that you selected, they aren't relevant. I like prompt 3 but add more details or several prompts to demostrate how I encourage multiple development cycles following the best practices
+
+## 18/12/2026 08:48
+
+create a branch and commit the prompt log
