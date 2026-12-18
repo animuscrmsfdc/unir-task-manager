@@ -197,3 +197,7 @@ now let's focus on improving the selection of prompts for README: I don't like p
 ## 18/12/2026 08:48
 
 create a branch and commit the prompt log
+
+## 18/12/2026 08:49
+
+push it and open a PR
